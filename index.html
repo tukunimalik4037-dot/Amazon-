@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Special Offers</title>
+    <style>
+        :root {
+            --light-bg: #f8f9fa;
+            --light-card-bg: #ffffff;
+            --light-text: #212529;
+            --light-header-bg: #e3f2fd;
+            
+            --dark-bg: #121212;
+            --dark-card-bg: #1e1e1e;
+            --dark-text: #e0e0e0;
+            --dark-header-bg: #1c1c1c;
+
+            --primary-color: #ff9900;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: var(--light-bg);
+            color: var(--light-text);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: var(--light-header-bg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        body.dark-mode header {
+             background: var(--dark-header-bg);
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        #theme-switcher {
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        /* Slider */
+        .slider-container {
+            width: 100%;
+            height: 40vh; /* Adjust height as needed */
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Important: ensures full image visibility */
+        }
+        
+        /* Products */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            text-align: center;
+        }
+
+        .product-card {
+            background: var(--light-card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        body.dark-mode .product-card {
+             background: var(--dark-card-bg);
+             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .product-image-container {
+            height: 200px; /* Fixed height for image container */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .product-card img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 4px;
+        }
+        
+        .product-card h3 {
+            margin: 10px 0;
+            font-size: 1.1em;
+            flex-grow: 1;
+        }
+        
+        .glowing-btn {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 1em;
+            transition: box-shadow 0.3s ease, background-color 0.3s ease;
+            box-shadow: 0 0 5px var(--primary-color), 0 0 10px var(--primary-color);
+        }
+
+        .glowing-btn:hover {
+            box-shadow: 0 0 15px var(--primary-color), 0 0 30px var(--primary-color);
+            background-color: #ffab33;
+        }
+
+    </style>
+</head>
+<body>
+    
+    <header>
+        <div class="logo">Amazon Special Offers</div>
+        <div id="theme-switcher">☀️</div>
+    </header>
+
+    <div class="container">
+        <!-- Slider Section -->
+        <section id="slider-section">
+            <div class="slider-container" id="slider-container">
+                <!-- Slides will be injected by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Product Display Section -->
+        <section id="product-section">
+            <div class="product-grid" id="product-grid">
+                <!-- Products will be injected by JavaScript -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+    <script>
+        // PASTE YOUR FIREBASE CONFIGURATION HERE
+        const firebaseConfig = {
+  apiKey: "AIzaSyC_tpBmopXpg0A80YO4sv800KGxBuPYexc",
+  authDomain: "e-d1e02.firebaseapp.com",
+  databaseURL: "https://e-d1e02-default-rtdb.firebaseio.com",
+  projectId: "e-d1e02",
+  storageBucket: "e-d1e02.firebasestorage.app",
+  messagingSenderId: "463005559783",
+  appId: "1:463005559783:web:5cccb246b6b3ee5ee7ab42"
+};
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Theme Switcher
+        const themeSwitcher = document.getElementById('theme-switcher');
+        const body = document.body;
+        
+        function applyTheme(theme) {
+            if(theme === 'dark') {
+                body.classList.add('dark-mode');
+                themeSwitcher.textContent = '🌙';
+            } else {
+                body.classList.remove('dark-mode');
+                themeSwitcher.textContent = '☀️';
+            }
+        }
+        
+        themeSwitcher.addEventListener('click', () => {
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', newTheme);
+            applyTheme(newTheme);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(savedTheme);
+        });
+
+        // Load Sliders from Firebase
+        const sliderContainer = document.getElementById('slider-container');
+        const sliderRef = database.ref('slider');
+        
+        sliderRef.on('value', (snapshot) => {
+            let slidesHtml = '';
+            snapshot.forEach((child) => {
+                const slide = child.val();
+                slidesHtml += `
+                    <div class="slide">
+                        <a href="${slide.url}" target="_blank">
+                            <img src="${slide.image}" alt="Special Offer">
+                        </a>
+                    </div>`;
+            });
+            sliderContainer.innerHTML = slidesHtml;
+            initializeSlider();
+        });
+
+        // Simple Auto-Slider functionality
+        function initializeSlider() {
+            const slides = document.querySelectorAll('.slide');
+            if (slides.length === 0) return;
+            
+            let currentSlide = 0;
+            slides[0].classList.add('active');
+            
+            setInterval(() => {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }, 4000); // Change slide every 4 seconds
+        }
+
+        // Load Products from Firebase
+        const productGrid = document.getElementById('product-grid');
+        const productsRef = database.ref('products');
+
+        productsRef.on('value', (snapshot) => {
+            productGrid.innerHTML = '';
+            snapshot.forEach((child) => {
+                const product = child.val();
+                productGrid.innerHTML += `
+                    <div class="product-card">
+                        <div class="product-image-container">
+                            <img src="${product.image}" alt="${product.name}">
+                        </div>
+                        <h3>${product.name}</h3>
+                        <a href="${product.buttonUrl}" class="glowing-btn" target="_blank">${product.buttonText}</a>
+                    </div>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>
